@@ -110,6 +110,36 @@ services:
       start_period: 15s
       retries: 5
 
+  ubuntu-system-info-public:
+    image: ai-system-linux-ubuntu-mcp:1.0.0
+    restart: unless-stopped
+    environment:
+      MCP_PUBLIC_READ_ONLY: "true"
+    ports:
+      - "${HOST_BIND_IP:-127.0.0.1}:8000:8000"
+    depends_on:
+      ubuntu-system-info:
+        condition: service_healthy
+    networks:
+      - mcp_public_ingress
+    read_only: true
+    tmpfs:
+      - /tmp:size=16m,noexec,nosuid
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    healthcheck:
+      test:
+        - CMD
+        - node
+        - -e
+        - fetch('http://127.0.0.1:8000/health').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))
+      interval: 10s
+      timeout: 3s
+      start_period: 15s
+      retries: 5
+
   ollama:
     build:
       context: ./deploy/ai-studio/ollama
@@ -142,6 +172,7 @@ networks:
     internal: true
   mcp_internal:
     internal: true
+  mcp_public_ingress:
   ollama_network:
 
 volumes:

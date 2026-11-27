@@ -16,7 +16,9 @@ opisuje samodzielny, przenośny stos AI. Nie zawiera sekretów ani wag modeli.
   około 2,6 GB. LibreChat nie przełącza na niego automatycznie.
 - **Ubuntu System Info MCP** — trzy narzędzia tylko do odczytu: dystrybucja,
   zasoby CPU/pamięci oraz pojemność systemu plików. Nie wykonuje poleceń, nie
-  zmienia plików i nie widzi hosta.
+  zmienia plików i nie widzi hosta. Publiczny endpoint Codespaces na porcie
+  8000 udostępnia wyłącznie te trzy narzędzia; nie udostępnia dostępu do
+  workspace ani mostków agentów.
 - **MongoDB i Meilisearch** — dane rozmów i wyszukiwanie, bez opublikowanych
   portów hosta.
 
@@ -59,9 +61,12 @@ docker compose exec ollama ollama pull maternion/spark-x2.5-heretic:4b
 Pierwsze pobranie obrazów i modeli wymaga internetu. Wagi są przechowywane w
 wolumenie `ollama_data`; nie są commitowane do repozytorium.
 
-Otwórz `http://localhost:3080`. W Codespaces ustaw `HOST_BIND_IP=0.0.0.0` w
-`.env`, aby forwarding portu działał, i ustaw port 3080 jako **Private** w
-zakładce **Ports**. Nie wystawiaj API Ollama (11434), MongoDB ani Meilisearch.
+Otwórz `http://localhost:3080`. W Codespaces ustaw port 3080 jako **Private**
+w zakładce **Ports**. Publiczny endpoint MCP jest dostępny na porcie 8000;
+zmień jego widoczność na **Public** w zakładce **Ports**, aby podłączyć go
+z internetu. Adres ma postać
+`https://<codespace-name>-8000.app.github.dev/mcp`. Nie wystawiaj API Ollama
+(11434), MongoDB ani Meilisearch.
 
 Szablon `.env.example` domyślnie wyłącza rejestrację. Przed pierwszym
 uruchomieniem ustaw tymczasowo `ALLOW_REGISTRATION=true` w `.env`. Pierwsze
